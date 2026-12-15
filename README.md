@@ -2,13 +2,16 @@
 
 Compare two Postgres or Supabase SQL revisions. See which modeled operations gain or lose access and which comparisons remain unresolved. [Compare SQL without an account](https://scopereveal.io/compare/) or [run the catalog in your browser](https://scopereveal.io/demos/#loss).
 
+[npm client](https://www.npmjs.com/package/rls-verify) · [GitHub Marketplace](https://github.com/marketplace/actions/scopereveal-sql-access-review) · [Codex, Claude Code and Cursor setup](https://scopereveal.io/docs/agents/)
+
 ## Try a migration
 
-Node.js 20 or newer. From the root of this repository, preview the exact JSON privately, then send the synthetic example.
+With Node.js 20 or newer, run the first command anywhere. The next two use this repository’s public examples. Preview the payload locally before sending the synthetic SQL to scopereveal.io.
 
 ```sh
-node bin/rls-verify.mjs diff examples/base.sql examples/head.sql --dry-run-payload --fail-on-incomplete
-node bin/rls-verify.mjs diff examples/base.sql examples/head.sql --hosted --fail-on-incomplete
+npx --yes rls-verify@0.2.0 --version
+npx --yes rls-verify@0.2.0 diff examples/base.sql examples/head.sql --dry-run-payload --fail-on-incomplete
+npx --yes rls-verify@0.2.0 diff examples/base.sql examples/head.sql --hosted --fail-on-incomplete
 ```
 
 Both files contain the same policy. A helper changed. Look for a loss of authenticated SELECT access to the summer issue. Reverse the files to see access gained. Use complete, ordered snapshots on each side. For two migration directories, give their paths in place of the filenames.
@@ -16,7 +19,7 @@ Both files contain the same policy. A helper changed. Look for a loss of authent
 ## Install the client
 
 ```sh
-npm install -g https://scopereveal.io/downloads/rls-verify-0.2.0.tgz
+npm install -g rls-verify@0.2.0
 rls-verify diff before/ after/ --dry-run-payload --fail-on-incomplete
 rls-verify diff before/ after/ --hosted --fail-on-incomplete --json
 ```
