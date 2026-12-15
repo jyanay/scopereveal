@@ -1,0 +1,22 @@
+{
+  "manifest_version": "0.3",
+  "name": "scopereveal",
+  "display_name": "ScopeReveal",
+  "version": "0.2.0",
+  "description": "Compare two sanitized SQL revisions. Sends SQL and settings to scopereveal.io on tool invocation.",
+  "author": {"name":"ScopeReveal","url":"https://scopereveal.io"},
+  "homepage": "https://scopereveal.io/docs/agents/",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/rls-verify.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/rls-verify.mjs","mcp","--hosted"],
+      "env": {"RLS_VERIFY_WORKSPACE_ROOT":"${user_config.workspace}"}
+    }
+  },
+  "user_config": {
+    "workspace": {"type":"directory","title":"SQL workspace","description":"Select only a directory approved for hosted SQL comparisons.","required":true}
+  },
+  "tools": [{"name":"rls_verify_diff","description":"Send selected SQL revisions to scopereveal.io and report modeled access changes."}]
+}

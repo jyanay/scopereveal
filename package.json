@@ -1,0 +1,33 @@
+{
+  "name": "rls-verify",
+  "version": "0.2.0",
+  "description": "Compare Postgres and Supabase migrations from the CLI or MCP. Review modeled access gains, losses and incomplete coverage.",
+  "type": "module",
+  "bin": {
+    "rls-verify": "./bin/rls-verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/cli_mcp.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jyanay/scopereveal.git"
+  },
+  "homepage": "https://scopereveal.io/docs/",
+  "mcpName": "io.github.jyanay/scopereveal",
+  "keywords": [
+    "supabase",
+    "postgres",
+    "rls",
+    "mcp",
+    "migrations"
+  ]
+}

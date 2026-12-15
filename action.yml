@@ -1,0 +1,27 @@
+name: ScopeReveal SQL Access Review
+author: ScopeReveal
+description: Compare committed Postgres or Supabase migrations for modeled row access gained or lost
+branding:
+  icon: eye
+  color: green
+inputs:
+  migrations-path:
+    description: Repository-relative directory containing sanitized SQL migrations
+    required: false
+    default: supabase/migrations
+  base-sha:
+    description: Full base commit SHA (defaults to pull request base)
+    required: false
+  head-sha:
+    description: Full ending commit SHA (defaults to pull request head or checked-out commit)
+    required: false
+  send-sql:
+    description: Explicitly allow sending the selected migrations and modeled settings to scopereveal.io
+    required: true
+  fail-on-incomplete:
+    description: Require complete comparison coverage
+    required: false
+    default: 'true'
+runs:
+  using: node24
+  main: action.mjs

@@ -1,0 +1,20 @@
+name: Review SQL access
+on:
+  pull_request:
+    paths: ['supabase/migrations/**']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jyanay/scopereveal@v0.2.0
+        with:
+          # Only enable for public or sanitized migrations approved for transmission.
+          send-sql: 'true'
+          migrations-path: supabase/migrations
+          fail-on-incomplete: 'true'
