@@ -289,6 +289,7 @@ async function executeTool(
         ? crypto.createHash("sha256").update(configToml, "utf8").digest("hex")
         : null;
       const result = await diffFiles({
+        channel: "mcp",
         configToml,
         apiUrl,
         apiKey,

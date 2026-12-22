@@ -184,6 +184,7 @@ export function formatDiffReport(result, basePath, headPath, exitCode = computeD
 const USAGE_TEXT = `rls-verify v${PACKAGE_VERSION} — Zero-dependency DDL-only RLS verification CLI & MCP server
 
 Usage:
+  rls-verify demo     Send only a built-in catalog example to scopereveal.io
   rls-verify check <path> [--config <rls-verify.toml>] [--api-url <url>] [--api-key <token>] [--prove] [--json] [--dry-run-payload]
   rls-verify diff <basePath> <headPath> [--dry-run-payload] [--hosted] [--fail-on-incomplete] [--config <rls-verify.toml>] [--api-url <url>] [--api-key <token>] [--prove] [--json]
   rls-verify fix <path> [--api-url <url>] [--api-key <token>] [--prove] [--json]
@@ -344,6 +345,51 @@ export async function runCli(
     fetchImpl = globalThis.fetch,
   } = {},
 ) {
+  if (argv?.[0] === "demo") {
+    if (argv.length !== 1) {
+      stderr.write("Usage: rls-verify demo (no files or options)\n");
+      return 2;
+    }
+    stdout.write("ScopeReveal demo · Sending only the built-in catalog SQL to scopereveal.io.\n");
+    try {
+      const example = {
+        "base_files": [
+          {
+            "name": "base.sql",
+            "sql": "CREATE TABLE public.catalog (id integer, season text);\nALTER TABLE public.catalog ENABLE ROW LEVEL SECURITY;\nGRANT SELECT ON public.catalog TO authenticated;\n\nCREATE FUNCTION public.in_current_catalog(issue_season text)\nRETURNS boolean LANGUAGE sql STABLE AS $$\n  SELECT issue_season = 'spring' OR issue_season = 'summer'\n$$;\n\nCREATE POLICY main_list ON public.catalog FOR SELECT TO authenticated\nUSING (public.in_current_catalog(season));\n"
+          }
+        ],
+        "head_files": [
+          {
+            "name": "head.sql",
+            "sql": "CREATE TABLE public.catalog (id integer, season text);\nALTER TABLE public.catalog ENABLE ROW LEVEL SECURITY;\nGRANT SELECT ON public.catalog TO authenticated;\n\nCREATE FUNCTION public.in_current_catalog(issue_season text)\nRETURNS boolean LANGUAGE sql STABLE AS $$\n  SELECT issue_season = 'spring' OR issue_season = 'summer'\n$$;\n\nCREATE POLICY main_list ON public.catalog FOR SELECT TO authenticated\nUSING (public.in_current_catalog(season));\nCREATE OR REPLACE FUNCTION public.in_current_catalog(issue_season text)\nRETURNS boolean LANGUAGE sql STABLE AS $$\n  SELECT issue_season = 'spring'\n$$;\n"
+          }
+        ],
+        "fail_on_incomplete": true
+      };
+      const result = await diffFiles({
+        channel: "demo", apiUrl: HOSTED_API_URL, apiKey: null,
+        env: {SCOPEREVEAL_INTERNAL_TEST: env.SCOPEREVEAL_INTERNAL_TEST},
+        baseFiles: example.base_files, headFiles: example.head_files,
+        failOnIncomplete: true, fetchImpl
+      });
+      const summary = result.semantic_diff?.access_summary;
+      if (summary?.coverage !== "complete" || summary.lost !== 1 || summary.gained !== 0 ||
+          result.review_gate !== "passed") {
+        stderr.write("The verifier did not confirm the expected access change.\n");
+        return 3;
+      }
+      stdout.write("Access lost · authenticated SELECT on public.catalog\n" +
+        "Before   Spring and summer issues visible\nAfter    Only spring visible\n" +
+        "The policy stayed the same. Its helper function stopped including summer.\n\n" +
+        "Preview your own SQL locally with rls-verify diff before/ after/ --dry-run-payload\n" +
+        "Review sensitive content before sharing. https://scopereveal.io/docs/privacy/\n");
+      return 0;
+    } catch (error) {
+      stderr.write("Demo failed: " + error.message + "\n");
+      return 2;
+    }
+  }
   const parsed = parseArgs(argv);
 
   if (parsed.error) {

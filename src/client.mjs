@@ -3,7 +3,7 @@ import proofDelta from "./proof-delta.cjs";
 export const comparisonCoverage = proofDelta.comparisonCoverage;
 export const DEFAULT_API_URL = "http://127.0.0.1:8787";
 export const HOSTED_API_URL = "https://scopereveal.io";
-export const PACKAGE_VERSION = "0.2.0";
+export const PACKAGE_VERSION = "0.2.1";
 
 const BLOCKING_SEVERITIES = new Set(["CRITICAL", "HIGH"]);
 
@@ -217,11 +217,16 @@ async function postJson(
   apiUrl,
   endpoint,
   payload,
-  { apiKey, env = process.env, fetchImpl = globalThis.fetch, timeoutMs = 60_000 } = {},
+  { apiKey, env = process.env, fetchImpl = globalThis.fetch, channel = "cli", timeoutMs = 60_000 } = {},
 ) {
   const baseUrl = resolveApiUrl(apiUrl);
   const resolvedApiKey = resolveApiKey(apiKey, env);
-  const url = `${baseUrl}${endpoint}`;
+  let route = endpoint;
+  if (baseUrl === HOSTED_API_URL && endpoint === "/api/diff") {
+    if (!["cli","demo","mcp","action"].includes(channel)) throw new ApiError("Invalid hosted channel");
+    route += "-" + (env?.SCOPEREVEAL_INTERNAL_TEST === "1" ? "internal" : channel);
+  }
+  const url = `${baseUrl}${route}`;
   const headers = {
     "content-type": "application/json",
     accept: "application/json",
@@ -309,6 +314,7 @@ export async function verifyFiles({
 }
 
 export async function diffFiles({
+  channel = "cli",
   apiUrl,
   apiKey,
   env,
@@ -334,7 +340,7 @@ export async function diffFiles({
   if (typeof configToml === "string" && configToml.trim() !== "") {
     payload.config_toml = configToml;
   }
-  return postAnalysis(apiUrl, "/api/diff", payload, { apiKey, env, fetchImpl, timeoutMs, dryRun }, {
+  return postAnalysis(apiUrl, "/api/diff", payload, { apiKey, env, fetchImpl, timeoutMs, dryRun, channel }, {
     base_supabase_config: baseSupabaseConfig, head_supabase_config: headSupabaseConfig,
   });
 }

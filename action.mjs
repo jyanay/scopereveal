@@ -29,7 +29,7 @@ try {
   const baseFiles = snapshot(input('base-sha') || event.pull_request?.base.sha,dir);
   const headFiles = snapshot(input('head-sha') || event.pull_request?.head.sha || git('rev-parse','HEAD').trim(),dir);
   const strict = input('fail-on-incomplete') !== 'false';
-  const result = await diffFiles({apiUrl:HOSTED_API_URL, apiKey:null, baseFiles,headFiles,failOnIncomplete:strict});
+  const result = await diffFiles({channel:"action",apiUrl:HOSTED_API_URL, apiKey:null, baseFiles,headFiles,failOnIncomplete:strict});
   const sem = result.semantic_diff;
   const {gained,lost,incomplete} = sem.access_summary;
   if (![gained,lost,incomplete].every(n=>Number.isSafeInteger(n)&&n>=0)) throw Error('Missing summary');
