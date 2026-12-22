@@ -7,12 +7,12 @@
     "url": "https://github.com/jyanay/scopereveal",
     "source": "github"
   },
-  "version": "0.2.1",
+  "version": "0.2.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jyanay/scopereveal/releases/download/v0.2.1/scopereveal.mcpb",
-      "fileSha256": "412d86bef92cc2c53f99696768bf620edb4c66b0ae3a4b7ad87facd137c2ba87",
+      "identifier": "https://github.com/jyanay/scopereveal/releases/download/v0.2.2/scopereveal.mcpb",
+      "fileSha256": "cc54724b57cd3674e4ddf92314e5eeced7bd50c685e2c619921b5231d3c02c94",
       "transport": {
         "type": "stdio"
       }

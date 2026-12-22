@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "scopereveal",
   "display_name": "ScopeReveal",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Compare two sanitized SQL revisions. Sends SQL and settings to scopereveal.io on tool invocation.",
   "author": {"name":"ScopeReveal","url":"https://scopereveal.io"},
   "homepage": "https://scopereveal.io/docs/agents/",

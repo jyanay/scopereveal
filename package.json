@@ -1,6 +1,6 @@
 {
   "name": "rls-verify",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Compare Postgres and Supabase migrations from the CLI or MCP. Review modeled access gains, losses and incomplete coverage.",
   "type": "module",
   "bin": {

@@ -9,7 +9,7 @@ Compare two Postgres or Supabase SQL revisions. See which modeled operations gai
 With Node.js 20 or newer, run this from any directory.
 
 ```sh
-npx --yes https://scopereveal.io/downloads/rls-verify-0.2.1.tgz demo
+npx --yes https://scopereveal.io/downloads/rls-verify-0.2.2.tgz demo
 ```
 
 The demo sends only two built-in SQL snapshots to ScopeReveal. A reader loses access to the summer catalog after a helper changes. No database or project files are needed. The demo exits successfully only when the hosted check confirms the expected loss.
@@ -21,9 +21,9 @@ Hosted comparisons use separate paths for demo, CLI, MCP and GitHub Action calls
 With Node.js 20 or newer, run the first command anywhere. The next two use this repository’s public examples. Preview the payload locally before sending the synthetic SQL to scopereveal.io.
 
 ```sh
-npx --yes https://scopereveal.io/downloads/rls-verify-0.2.1.tgz --version
-npx --yes https://scopereveal.io/downloads/rls-verify-0.2.1.tgz diff examples/base.sql examples/head.sql --dry-run-payload --fail-on-incomplete
-npx --yes https://scopereveal.io/downloads/rls-verify-0.2.1.tgz diff examples/base.sql examples/head.sql --hosted --fail-on-incomplete
+npx --yes https://scopereveal.io/downloads/rls-verify-0.2.2.tgz --version
+npx --yes https://scopereveal.io/downloads/rls-verify-0.2.2.tgz diff examples/base.sql examples/head.sql --dry-run-payload --fail-on-incomplete
+npx --yes https://scopereveal.io/downloads/rls-verify-0.2.2.tgz diff examples/base.sql examples/head.sql --hosted --fail-on-incomplete
 ```
 
 Both files contain the same policy. A helper changed. Look for a loss of authenticated SELECT access to the summer issue. Reverse the files to see access gained. Use complete, ordered snapshots on each side. For two migration directories, give their paths in place of the filenames.
@@ -31,7 +31,7 @@ Both files contain the same policy. A helper changed. Look for a loss of authent
 ## Install the client
 
 ```sh
-npm install -g https://scopereveal.io/downloads/rls-verify-0.2.1.tgz
+npm install -g https://scopereveal.io/downloads/rls-verify-0.2.2.tgz
 rls-verify diff before/ after/ --dry-run-payload --fail-on-incomplete
 rls-verify diff before/ after/ --hosted --fail-on-incomplete --json
 ```
@@ -53,7 +53,7 @@ Copy [the example workflow](examples/review.yml) after reviewing the upload scop
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: jyanay/scopereveal@v0.2.1
+- uses: jyanay/scopereveal@v0.2.2
   with:
     migrations-path: supabase/migrations
     send-sql: 'true'

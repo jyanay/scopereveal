@@ -3,7 +3,7 @@ import proofDelta from "./proof-delta.cjs";
 export const comparisonCoverage = proofDelta.comparisonCoverage;
 export const DEFAULT_API_URL = "http://127.0.0.1:8787";
 export const HOSTED_API_URL = "https://scopereveal.io";
-export const PACKAGE_VERSION = "0.2.1";
+export const PACKAGE_VERSION = "0.2.2";
 
 const BLOCKING_SEVERITIES = new Set(["CRITICAL", "HIGH"]);
 

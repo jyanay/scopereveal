@@ -41,7 +41,11 @@ test('demo accepts no input, ignores local configuration and checks the result',
   const options={stdout:output,stderr:output,env:{RLS_VERIFY_API_KEY:'private',RLS_VERIFY_API_URL:'http://localhost'},
     fetchImpl:async(url,opts)=>{
       requests.push({url,opts});
-      return Response.json({review_gate:'passed',semantic_diff:{access_summary:{coverage,lost:1,gained:0}}});
+      return Response.json({semantic_diff:{
+        comparison_coverage:'complete',comparisons:[{table:'public.catalog',role:'authenticated',
+          command:'select',directions:['narrowed'],coverage:'complete',changed_helpers:['public.in_current_catalog'],reasons:[]}],
+        access_summary:{coverage,lost:1,gained:0,incomplete:0}
+      }});
     }};
   assert.equal(await runCli(['demo','secret.sql'],options),2);
   assert.equal(requests.length,0);

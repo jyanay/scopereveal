@@ -375,7 +375,7 @@ export async function runCli(
       });
       const summary = result.semantic_diff?.access_summary;
       if (summary?.coverage !== "complete" || summary.lost !== 1 || summary.gained !== 0 ||
-          result.review_gate !== "passed") {
+          computeDiffExitCode(result, false, null, true) !== 0) {
         stderr.write("The verifier did not confirm the expected access change.\n");
         return 3;
       }
