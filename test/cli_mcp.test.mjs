@@ -30,3 +30,40 @@ test('Action refuses to transmit without consent',()=>{
   assert.equal(run.status,2);
   assert.match(run.stderr,/consent/);
 });
+
+import {runCli} from '../src/cli.mjs';
+import {diffFiles} from '../src/client.mjs';
+
+test('demo accepts no input, ignores local configuration and checks the result',async()=>{
+  const requests=[];
+  let coverage='complete';
+  const output={write(){}};
+  const options={stdout:output,stderr:output,env:{RLS_VERIFY_API_KEY:'private',RLS_VERIFY_API_URL:'http://localhost'},
+    fetchImpl:async(url,opts)=>{
+      requests.push({url,opts});
+      return Response.json({review_gate:'passed',semantic_diff:{access_summary:{coverage,lost:1,gained:0}}});
+    }};
+  assert.equal(await runCli(['demo','secret.sql'],options),2);
+  assert.equal(requests.length,0);
+  assert.equal(await runCli(['demo'],options),0);
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].url,HOSTED_API_URL+'/api/diff-demo');
+  assert.doesNotMatch(JSON.stringify(requests),/private/);
+  assert.match(JSON.parse(requests[0].opts.body).head_files[0].sql,/public.catalog/);
+  coverage='partial';
+  assert.equal(await runCli(['demo'],options),3);
+});
+
+test('comparison paths distinguish hosted clients while preserving custom servers',async()=>{
+  for(const channel of ['cli','mcp','action','demo']){
+    for(const [apiUrl,env,path] of [[HOSTED_API_URL,{},'/api/diff-'+channel],
+        [HOSTED_API_URL,{SCOPEREVEAL_INTERNAL_TEST:'1'},'/api/diff-internal'],
+        ['http://localhost:8787',{},'/api/diff']]){
+      let sent;
+      await diffFiles({channel,apiUrl,env,baseFiles:[],headFiles:[],fetchImpl:async url=>{
+        sent=url;return Response.json({});
+      }});
+      assert.equal(sent,apiUrl+path);
+    }
+  }
+});

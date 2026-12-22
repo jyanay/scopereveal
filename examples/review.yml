@@ -12,7 +12,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: jyanay/scopereveal@v0.2.0
+      - uses: jyanay/scopereveal@v0.2.1
         with:
           # Only enable for public or sanitized migrations approved for transmission.
           send-sql: 'true'
